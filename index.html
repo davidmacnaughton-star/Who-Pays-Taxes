@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Pays, Who Decides? Nova Scotia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+/* Same look as the class game (Province of Nova Scotia blue), with fewer choices on screen, big tap targets and coins you can count. */
+:root{--ink:#1C2B4A;--ink2:#4E5B72;--bg:#E6ECF2;--panel:#FFFFFF;--soft:#F1F4F8;--line:#C9D2DE;--accent:#1F5FA8;--good:#2E7D32;--watch:#9A5F00;--bad:#C62828;--focus:#F5A300;--coin:#E0A22C;--coin-edge:#A8740F;
+--display:"Bricolage Grotesque","Avenir Next Condensed","Arial Narrow",system-ui,sans-serif;--body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--ink:#E8EDF5;--ink2:#B3BDCC;--bg:#111826;--panel:#1A2334;--soft:#222D41;--line:#36435C;--accent:#6FA8E8;--good:#6CC070;--watch:#E2B04E;--bad:#F07A7A;--coin:#E8B04A;--coin-edge:#B98420;color-scheme:dark}}
+*{box-sizing:border-box}html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.45}
+h1,h2,h3{font-family:var(--display);font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:20px}
+.brand .coin{width:30px;height:30px}
+.brand small{font-family:var(--body);font-weight:400;font-size:15px;color:var(--ink2)}
+@media (max-width:700px){header.top{position:static;padding:8px 12px}.brand{font-size:17px}.btn.small{min-height:40px}.bar{padding:8px 12px;gap:10px}.bar .btn.big{font-size:19px;padding:10px 20px;min-height:52px}}
+.topbtns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1.5px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 18px;font-weight:700;min-height:48px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:disabled{opacity:.45;cursor:not-allowed}
+@media (prefers-color-scheme:dark){.btn.primary{color:#0D1626}}
+.btn.small{min-height:40px;padding:6px 12px;font-size:16px}
+.btn.big{font-size:21px;padding:14px 28px;min-height:60px}
+.say{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--soft);border-radius:99px;padding:4px 12px 4px 8px;font-size:15px;font-weight:700;min-height:36px;vertical-align:middle}
+.say svg{width:20px;height:20px}
+.say[aria-pressed="true"]{border-color:var(--accent);background:var(--panel)}
+.nostore{background:#FCEBC7;color:#3B2A05;border-bottom:1px solid #E5C77A;padding:10px 18px;font-size:16px;text-align:center}
+
+main{max-width:1240px;margin:0 auto;padding:18px 16px 120px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+
+/* start */
+.start{max-width:760px;margin:0 auto}
+.start h1{font-size:clamp(30px,5vw,48px)}
+.start .lede{font-size:20px;color:var(--ink2);margin:10px 0 0}
+.start .card{margin-top:18px}
+.field label{display:block;font-weight:700}
+.field input{width:min(440px,100%);padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);margin-top:6px;font-size:18px}
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.steps3 div{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:16px}
+.steps3 b{display:block;font-family:var(--display);font-size:19px}
+@media (max-width:700px){.steps3{grid-template-columns:1fr}}
+.continue{margin-top:18px;border:2px solid var(--accent)}
+.continue textarea{width:100%;height:110px;margin-top:8px;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);font-size:14px}
+
+/* year screen */
+.event{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;border-left:8px solid var(--accent)}
+.event .ic{width:56px;height:56px}
+.event .yr{font-weight:700;color:var(--accent);font-size:16px}
+.event h2{font-size:clamp(22px,2.6vw,28px)}
+.event p{margin:4px 0 0}
+@media (max-width:700px){.event{grid-template-columns:1fr}.event .ic{display:none}}
+.grid3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 360px;gap:16px;margin-top:16px;align-items:start}
+@media (max-width:1100px){.grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid3 .side{grid-column:1/-1}}
+@media (max-width:760px){.grid3{grid-template-columns:minmax(0,1fr)}}
+.col h2{font-size:24px;display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.col .sub{color:var(--ink2);font-size:16px;margin:2px 0 0}
+.row{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.row .head{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center}
+.row .ic{width:44px;height:44px}
+.row h3{font-size:20px}
+.row .amt{font-weight:700;white-space:nowrap}
+.row .who{font-size:16px;color:var(--ink2);margin:6px 0 0}
+.row .svc{font-size:16px;margin:6px 0 0}
+.row .svc b{font-weight:700}
+.row .svc .to{font-weight:700}
+.row .svc .to.better{color:var(--good)}.row .svc .to.worse{color:var(--bad)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.seg button{min-height:56px;border:2px solid var(--line);background:var(--soft);border-radius:12px;font-weight:700;font-size:18px;padding:6px}
+.seg button small{display:block;font-weight:400;font-size:14px;color:var(--ink2)}
+.seg button[aria-pressed="true"]{border-color:var(--accent);background:var(--panel);box-shadow:inset 0 0 0 2px var(--accent)}
+.fixed{display:flex;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:16px;color:var(--ink2)}
+.fixed b{color:var(--ink)}
+.side{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.coins h2{font-size:22px}
+.coinrow{margin-top:10px}
+.coinrow .lab{display:flex;justify-content:space-between;font-weight:700}
+.coinset{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.coinset i{width:18px;height:18px;border-radius:50%;background:var(--coin);border:2px solid var(--coin-edge);display:block}
+.coinset i.out{background:var(--accent);border-color:color-mix(in srgb,var(--accent) 70%,#000)}
+.coinset i.gap{background:transparent;border:2px dashed var(--bad)}
+.coinset i.extra{background:transparent;border:2px dashed var(--good)}
+.balance{margin-top:12px;padding:10px 12px;border-radius:10px;font-weight:700;font-size:18px}
+.balance.short{background:color-mix(in srgb,var(--bad) 12%,var(--panel));color:var(--bad)}
+.balance.even{background:var(--soft)}
+.balance.extra{background:color-mix(in srgb,var(--good) 14%,var(--panel));color:var(--good)}
+.coinnote{font-size:14px;color:var(--ink2);margin-top:8px}
+.people h2{font-size:22px}
+.person{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center;margin-top:12px}
+.person svg{width:52px;height:52px}
+.person b{display:block;font-size:17px}
+.person .mood{font-size:15px;font-weight:700}
+.person .mood.happy{color:var(--good)}.person .mood.okay{color:var(--watch)}.person .mood.upset{color:var(--bad)}
+.person .why{font-size:15px;color:var(--ink2)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:10px 18px;display:flex;justify-content:center;align-items:center;gap:18px;z-index:15;flex-wrap:wrap}
+.bar .sum{font-size:18px;font-weight:700}
+
+/* results */
+.res h1{font-size:clamp(28px,4vw,40px)}
+.resgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+@media (max-width:860px){.resgrid{grid-template-columns:minmax(0,1fr)}}
+.svcline{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;margin-top:12px}
+.svcline .ic{width:40px;height:40px}
+.svcline .chg{font-weight:700}.svcline .chg.better{color:var(--good)}.svcline .chg.worse{color:var(--bad)}
+.qcard{margin-top:16px}
+.qcard h3{font-size:22px;margin-top:4px}
+.qnum{font-size:15px;font-weight:700;color:var(--accent)}
+.opts{display:grid;gap:10px;margin-top:12px}
+.opts button{text-align:left;min-height:58px;border:2px solid var(--line);background:var(--soft);border-radius:12px;padding:10px 14px;font-size:18px;font-weight:700}
+.opts button.right{border-color:var(--good);box-shadow:inset 0 0 0 2px var(--good);background:var(--panel)}
+.opts button.wrong{border-color:var(--bad);background:var(--panel)}
+.opts button:disabled{cursor:default;opacity:1}
+.fb{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:17px}
+.fb b{display:block}
+.write label{display:block;font-weight:700}
+.write .starter{font-size:16px;color:var(--ink2)}
+.write textarea{width:100%;min-height:80px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);margin-top:8px;font-size:18px}
+.optional{display:inline-block;font-size:14px;font-weight:700;background:var(--soft);border-radius:99px;padding:2px 10px;margin-left:6px;vertical-align:middle;color:var(--ink2)}
+.nav{display:flex;justify-content:flex-end;gap:12px;margin-top:18px;flex-wrap:wrap;align-items:center}
+.gatehint{font-size:16px;color:var(--ink2);font-weight:700}
+
+/* end */
+.endtable{width:100%;border-collapse:collapse;margin-top:10px;font-size:17px}
+.endtable th,.endtable td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.endtable th{font-size:15px;color:var(--ink2)}
+.score{font-family:var(--display);font-size:44px;font-weight:800}
+.handsteps{margin:12px 0 0;padding-left:24px}.handsteps li{margin:6px 0}
+.handin-text{width:100%;height:220px;margin-top:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft);white-space:pre-wrap;color:var(--ink)}
+.copied{font-weight:700;color:var(--good)}
+dialog{border:0;border-radius:16px;padding:0;max-width:min(720px,94vw);width:100%;background:var(--panel);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,16,30,.55)}
+.dlg{padding:22px 24px 20px;max-height:86vh;overflow:auto}
+.dlg h2{font-size:26px}.dlg h3{font-size:19px;margin-top:16px}
+.dlg p,.dlg li{font-size:16px}
+.dlg .foot{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg class="coin" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="var(--coin)" stroke="var(--coin-edge)" stroke-width="2.5"/><text x="15" y="20.5" text-anchor="middle" font-size="15" font-weight="800" fill="#5A3B00" font-family="system-ui">$</text></svg><span>Who Pays, Who Decides?</span><small id="brandSub">Nova Scotia</small></div>
+  <div class="topbtns">
+    <button class="btn small" type="button" id="btnTeacher">For teachers</button>
+    <button class="btn small primary" type="button" id="btnSave" hidden>Save my work</button>
+    <button class="btn small" type="button" id="btnRestart" hidden>Start over</button>
+  </div>
+</header>
+<main id="app"></main>
+<div class="bar" id="bar" hidden></div>
+
+<dialog id="dlgSave"><div class="dlg"><h2>Save your work</h2>
+  <p id="saveWhy"></p>
+  <ol class="handsteps"><li>Press <b>Copy my save</b>.</li><li>Open your Google Doc for this game. Press <b>Ctrl+A</b>, then <b>Ctrl+V</b>.</li><li>Next class: in your doc press <b>Ctrl+A</b> and <b>Ctrl+C</b>. In the game press <b>Continue my game</b> and paste.</li></ol>
+  <div class="nav" style="justify-content:flex-start"><button class="btn primary" type="button" id="btnCopySave">Copy my save</button><span class="copied" id="copiedSave" aria-live="polite"></span></div>
+  <label for="saveText" style="display:block;margin-top:12px;font-weight:700">Your save</label>
+  <textarea class="handin-text" id="saveText" readonly style="height:160px"></textarea>
+  <div class="foot"><button class="btn" type="button" data-close>Close</button></div></div></dialog>
+<dialog id="dlgTeacher"><div class="dlg" id="teacherBody"></div></dialog>
+<script>
+/* ===================== Model: coins in, coins out, four services, four groups ===================== */
+const ICONS = {
+  pay:'<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="12" width="38" height="24" rx="4" fill="#DCEFD9" stroke="#2E7D32" stroke-width="2.5"/><circle cx="24" cy="24" r="6" fill="none" stroke="#2E7D32" stroke-width="2.5"/><path d="M11 18v12M37 18v12" stroke="#2E7D32" stroke-width="2.5"/></svg>',
+  cart:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 9h6l5 21h22l4-14H14" fill="none" stroke="#1F5FA8" stroke-width="3" stroke-linejoin="round"/><circle cx="19" cy="37" r="3.5" fill="#1F5FA8"/><circle cx="35" cy="37" r="3.5" fill="#1F5FA8"/></svg>',
+  ottawa:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 18 24 8l18 10z" fill="#F4D7D5" stroke="#B3261E" stroke-width="2.5" stroke-linejoin="round"/><path d="M11 20v15M19 20v15M29 20v15M37 20v15" stroke="#B3261E" stroke-width="3"/><path d="M6 38h36" stroke="#B3261E" stroke-width="3"/></svg>',
+  other:'<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="24" r="9" fill="#FCE6BE" stroke="#A8740F" stroke-width="2.5"/><circle cx="31" cy="24" r="9" fill="#FCE6BE" stroke="#A8740F" stroke-width="2.5"/></svg>',
+  health:'<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="36" height="36" rx="8" fill="#FBE3E3" stroke="#C62828" stroke-width="2.5"/><path d="M24 14v20M14 24h20" stroke="#C62828" stroke-width="6" stroke-linecap="round"/></svg>',
+  schools:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 20 24 9l18 11" fill="none" stroke="#9A5F00" stroke-width="3" stroke-linejoin="round"/><rect x="10" y="20" width="28" height="19" fill="#FCEBC7" stroke="#9A5F00" stroke-width="2.5"/><rect x="20" y="27" width="8" height="12" fill="#9A5F00"/></svg>',
+  roads:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 42 21 6h6l4 36z" fill="#C9D2DE" stroke="#56637A" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 10v6M24 21v6M24 32v6" stroke="#F5A300" stroke-width="3"/></svg>',
+  help:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 23 24 9l17 14" fill="none" stroke="#0F7B6C" stroke-width="3" stroke-linejoin="round"/><rect x="12" y="22" width="24" height="18" fill="#D5EFEA" stroke="#0F7B6C" stroke-width="2.5"/><path d="M24 36s-6-4-6-8a3 3 0 0 1 6-1 3 3 0 0 1 6 1c0 4-6 8-6 8z" fill="#0F7B6C"/></svg>',
+  misc:'<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="10" width="32" height="28" rx="4" fill="#E6ECF2" stroke="#56637A" stroke-width="2.5"/><path d="M14 18h20M14 24h20M14 30h12" stroke="#56637A" stroke-width="2.5"/></svg>',
+  people:'<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="16" cy="16" r="6" fill="#1F5FA8"/><circle cx="32" cy="16" r="6" fill="#0F7B6C"/><path d="M5 40c0-8 5-13 11-13s11 5 11 13M21 40c0-8 5-13 11-13s11 5 11 13" fill="none" stroke="#1C2B4A" stroke-width="3"/></svg>',
+  storm:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 30a9 9 0 0 1 2-18 12 12 0 0 1 22 4 7 7 0 0 1-1 14z" fill="#C9D2DE" stroke="#56637A" stroke-width="2.5"/><path d="M24 30l-5 9h6l-3 7" fill="none" stroke="#F5A300" stroke-width="3" stroke-linejoin="round"/></svg>',
+  prices:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 26 22 12h14v14L22 40z" fill="#FCEBC7" stroke="#9A5F00" stroke-width="2.5" stroke-linejoin="round"/><circle cx="30" cy="18" r="2.5" fill="#9A5F00"/><path d="M40 30v12M35 35l5-5 5 5" stroke="#C62828" stroke-width="3" fill="none"/></svg>',
+  speaker:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+};
+
+const TAXES = [
+  {id:'income', name:'Income tax', lower:'income tax', icon:'pay', base:4, who:'People with jobs pay it from their pay. People who earn more pay more.'},
+  {id:'hst', name:'Sales tax (HST)', lower:'sales tax (HST)', icon:'cart', base:3, who:'Everyone pays it when they buy things in a store.'}
+];
+const FIXED_IN = [
+  {name:'Money from Ottawa', icon:'ottawa', v:6, note:'The federal government sends money every year.'},
+  {name:'Other money', icon:'other', v:4, note:'Company taxes, gas tax and fees.'}
+];
+const SPEND = [
+  {id:'health', name:'Hospitals and doctors', icon:'health', base:7, start:100000, step:{'-1':20000, '1':-20000}, betterDown:true, min:0, max:250000,
+   fmt:v=> `${v.toLocaleString('en-CA')} people waiting for a family doctor`, short:'People waiting for a doctor', better:'Fewer people wait for a doctor', worse:'More people wait for a doctor'},
+  {id:'schools', name:'Schools', icon:'schools', base:4, start:25, step:{'-1':2, '1':-1}, betterDown:true, min:18, max:35,
+   fmt:v=> `${v} students in a class`, short:'Students in a class', better:'Classes get smaller', worse:'Classes get bigger'},
+  {id:'roads', name:'Roads and highways', icon:'roads', base:2, start:7, step:{'-1':-1, '1':1}, betterDown:false, min:0, max:10,
+   fmt:v=> `${v} out of 10 roads in good shape`, short:'Roads in good shape (out of 10)', better:'More roads get fixed', worse:'More roads have potholes'},
+  {id:'help', name:'Help with housing', icon:'help', base:2, start:7000, step:{'-1':1500, '1':-1500}, betterDown:true, min:0, max:20000,
+   fmt:v=> `${v.toLocaleString('en-CA')} families waiting for a home they can afford`, short:'Families waiting for affordable housing', better:'Fewer families wait for a home', worse:'More families wait for a home'}
+];
+const FIXED_OUT = {name:'Everything else', icon:'misc', v:3, note:'Courts, police, parks, and interest on the debt.'};
+const START_DEBT = 22;
+const EVENTS = [
+  {id:'people', icon:'people', title:'More people are moving to Nova Scotia', text:'More people with jobs means 1 more coin of income tax. But hospitals and schools get busier.', inBonus:{income:1}, outExtra:0, svc:{health:10000, schools:1}},
+  {id:'storm', icon:'storm', title:'A big storm hits Nova Scotia', text:'Wind and rain damage the roads. Cleaning up costs 1 extra coin this year.', inBonus:{}, outExtra:1, svc:{roads:-2}},
+  {id:'prices', icon:'prices', title:'Prices go up in stores', text:'When prices go up, people pay more sales tax: 1 more coin. Rent costs more too, so more families need help with housing.', inBonus:{hst:1}, outExtra:0, svc:{help:1000}, mood:{low:[-1,'Prices went up. Rent and food cost more.']}}
+];
+const GROUPS = [
+  {id:'workers', name:'Workers', cares:'Pay income tax. Drive to work on the roads.', skin:'#8D5B3A', hair:'#2B1B12'},
+  {id:'families', name:'Families with kids', cares:'Pay sales tax when they shop. Care about schools.', skin:'#C68B5B', hair:'#1E1A17'},
+  {id:'seniors', name:'Seniors', cares:'Pay sales tax. Need hospitals and doctors.', skin:'#F1CDA8', hair:'#D9D9D9'},
+  {id:'low', name:'People with low incomes', cares:'Sales tax takes a big bite of their money. Need help with housing.', skin:'#E8B98F', hair:'#8A5A2B'}
+];
+const YEAR_NAMES = ['2026-27','2027-28','2028-29'];
+const CHOICE_TAX = {'-1':'Lower', '0':'Same', '1':'Higher'};
+const CHOICE_SPEND = {'-1':'Cut', '0':'Same', '1':'More'};
+
+function blankPlan(){ return {income:0, hst:0, health:0, schools:0, roads:0, help:0}; }
+function startSvc(){ return Object.fromEntries(SPEND.map(s=>[s.id, s.start])); }
+const clamp = (v,a,b)=> Math.max(a, Math.min(b, v));
+
+function compute(plan, yearIdx, svc){
+  const ev = EVENTS[yearIdx];
+  const inRows = TAXES.map(t=> ({id:t.id, v: t.base + plan[t.id] + (ev.inBonus[t.id]||0)}));
+  const coinsIn = inRows.reduce((a,r)=> a + r.v, 0) + FIXED_IN.reduce((a,f)=> a + f.v, 0);
+  const outRows = SPEND.map(s=> ({id:s.id, v: s.base + plan[s.id]}));
+  const coinsOut = outRows.reduce((a,r)=> a + r.v, 0) + FIXED_OUT.v + ev.outExtra;
+  const balance = coinsIn - coinsOut;
+  const svcAfter = {};
+  SPEND.forEach(s=>{ svcAfter[s.id] = clamp(svc[s.id] + (ev.svc[s.id]||0) + (s.step[String(plan[s.id])]||0), s.min, s.max); });
+  return {ev, inRows, coinsIn, outRows, coinsOut, balance, svcAfter, moods: moods(plan, ev, balance)};
+}
+function moods(plan, ev, balance){
+  const out = {}; const add = (g, n, why)=> { out[g].score += n; out[g].why.push(why); };
+  GROUPS.forEach(g=> out[g.id] = {score:0, why:[]});
+  if (plan.income>0) add('workers', -1, 'Higher income tax takes more from our pay.');
+  if (plan.income<0) add('workers', 1, 'Lower income tax means we keep more of our pay.');
+  if (plan.roads>0) add('workers', 1, 'Better roads to drive to work.');
+  if (plan.roads<0) add('workers', -1, 'More potholes on the way to work.');
+  if (balance <= -3) add('workers', -1, 'Borrowing this much means more taxes later.');
+  if (plan.schools>0) add('families', 1, 'Smaller classes for our kids.');
+  if (plan.schools<0) add('families', -1, 'Bigger classes for our kids.');
+  if (plan.hst>0) add('families', -1, 'Higher sales tax makes shopping cost more.');
+  if (plan.hst<0) add('families', 1, 'Lower sales tax makes shopping cheaper.');
+  if (plan.health>0) add('seniors', 1, 'Shorter waits to see a doctor.');
+  if (plan.health<0) add('seniors', -1, 'Longer waits to see a doctor.');
+  if (plan.hst>0) add('seniors', -1, 'Higher sales tax. Our pensions don’t go as far.');
+  if (plan.hst<0) add('seniors', 1, 'Lower sales tax. Our pensions go further.');
+  if (plan.help>0) add('low', 1, 'More help to find a home we can afford.');
+  if (plan.help<0) add('low', -1, 'Less help with housing.');
+  if (plan.hst>0) add('low', -1, 'Higher sales tax hurts us most. We spend all our money on things we need.');
+  if (plan.hst<0) add('low', 1, 'Lower sales tax helps us most.');
+  Object.entries(ev.mood||{}).forEach(([g,[n,why]])=> add(g, n, why));
+  Object.values(out).forEach(m=>{ m.mood = m.score>=1 ? 'happy' : m.score<=-1 ? 'upset' : 'okay'; if (!m.why.length) m.why.push('Nothing changed much for us this year.'); });
+  return out;
+}
+const MOOD_WORD = {happy:'Happy', okay:'Okay', upset:'Upset'};
+function faceSvg(g, mood){
+  const mouth = mood==='happy' ? 'M17 33q9 8 18 0' : mood==='upset' ? 'M17 37q9-7 18 0' : 'M18 35h16';
+  const brow = mood==='upset' ? '<path d="M16 20l6 2M36 20l-6 2" stroke="#1C2B4A" stroke-width="2.2" stroke-linecap="round"/>' : '';
+  const ring = mood==='happy' ? 'var(--good)' : mood==='upset' ? 'var(--bad)' : 'var(--watch)';
+  return `<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="${g.skin}" stroke="${ring}" stroke-width="3.5"/><path d="M6 20q4-16 20-16t20 16q-6-8-20-8T6 20z" fill="${g.hair}"/><circle cx="19" cy="25" r="2.6" fill="#1C2B4A"/><circle cx="33" cy="25" r="2.6" fill="#1C2B4A"/>${brow}<path d="${mouth}" fill="none" stroke="#1C2B4A" stroke-width="2.8" stroke-linecap="round"/></svg>`;
+}
+
+/* ---------- questions ---------- */
+function yearQuestions(h){
+  const qs = [];
+  const tax = TAXES.find(t=> h.plan[t.id]!==0);
+  if (tax){
+    const up = h.plan[tax.id] > 0;
+    qs.push({id:`y${h.year}a`, text:`You made ${tax.lower} ${up?'higher':'lower'}. What does a ${up?'higher':'lower'} tax do to the money coming in?`,
+      opts:['More money comes in','Less money comes in','The money stays the same'], correct: up?0:1,
+      explain: up ? 'A higher tax brings in more money. That money pays for services.' : 'A lower tax brings in less money. People keep more of their own money, but there is less for services.'});
+  } else {
+    qs.push({id:`y${h.year}a`, text:'You kept both taxes the same. If you made sales tax higher, what would happen to the money coming in?',
+      opts:['More money would come in','Less money would come in','The money would stay the same'], correct:0,
+      explain:'A higher tax brings in more money. Everyone who shops would pay a bit more.'});
+  }
+  const sp = SPEND.find(s=> h.plan[s.id]!==0);
+  if (sp){
+    const more = h.plan[sp.id] > 0;
+    qs.push({id:`y${h.year}b`, text:`You ${more?'gave more money to':'cut money from'} ${sp.name.toLowerCase()}. What does ${more?'more':'less'} money for ${sp.name.toLowerCase()} do?`,
+      opts:[sp.better, sp.worse, 'Nothing changes'], correct: more?0:1,
+      explain: more ? `More money pays for more workers and repairs. ${sp.better}.` : `Less money means fewer workers and repairs. ${sp.worse}.`});
+  } else {
+    const b = h.balance;
+    qs.push({id:`y${h.year}b`, text:`This year Nova Scotia collected ${h.coinsIn} coins and spent ${h.coinsOut} coins. What happened?`,
+      opts:['It borrowed money. The debt went up.','It had money left over. The debt went down.','Money in and money out were the same.'], correct: b<0?0 : b>0?1 : 2,
+      explain: b<0 ? `It spent ${-b} more ${-b===1?'coin':'coins'} than it collected, so it had to borrow. Borrowed money is debt.` : b>0 ? `It collected ${b} more ${b===1?'coin':'coins'} than it spent, so it paid back some debt.` : 'It spent exactly what it collected, so it did not need to borrow.'});
+  }
+  return qs;
+}
+const FINAL_QS = [
+  {id:'f1', text:'When the government makes a tax higher, it gets…', opts:['More money to spend','Less money to spend'], correct:0, explain:'Higher taxes bring in more money for services like hospitals and schools.'},
+  {id:'f2', text:'Who pays sales tax (HST)?', opts:['Everyone who buys things in a store','Only rich people','Only businesses'], correct:0, explain:'Everyone pays sales tax when they shop, even kids buying a snack.'},
+  {id:'f3', text:'If Nova Scotia spends more money than it collects, it has to…', opts:['Borrow money, so the debt goes up','Do nothing. The money is free.'], correct:0, explain:'Spending more than you collect means borrowing. The debt grows, and interest must be paid later.'},
+  {id:'f4', text:'Which tax takes a bigger bite out of the money of people with low incomes?', opts:['Sales tax (HST)','Income tax'], correct:0, explain:'People with low incomes spend almost all their money on things they need, so sales tax takes a bigger share. Income tax takes more from people who earn more.'},
+  {id:'f5', text:'More money for hospitals means…', opts:['Shorter waits to see a doctor','Longer waits to see a doctor'], correct:0, explain:'Money pays for doctors and nurses, so people wait less.'}
+];
+
+/* ===================== UI ===================== */
+const $ = (s, r=document)=> r.querySelector(s);
+const app = $('#app'), bar = $('#bar');
+const esc = (s)=> String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STORE = 'wpwd-ns-simple-v1';
+const storageOK = (()=>{ try { localStorage.setItem('wpns-t','1'); const ok = localStorage.getItem('wpns-t')==='1'; localStorage.removeItem('wpns-t'); return ok; } catch(e){ return false; } })();
+let state = null;
+function save(){ if (!state) return; try { localStorage.setItem(STORE, JSON.stringify(state)); } catch(e){} }
+function load(){ try { const r = localStorage.getItem(STORE); return r ? JSON.parse(r) : null; } catch(e){ return null; } }
+function clearSave(){ try { localStorage.removeItem(STORE); } catch(e){} }
+function newState(name){ return {v:1, name, year:1, rounds:3, stage:'budget', plan:blankPlan(), svc:startSvc(), debt:START_DEBT, history:[], answers:{}, notes:{}, finalNote:''}; }
+const coins = (n)=> `${n} ${Math.abs(n)===1?'coin':'coins'}`;
+
+/* ---------- read aloud ---------- */
+const canSpeak = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+function sayBtn(target){ return canSpeak ? `<button class="say" type="button" data-say="${target}" aria-pressed="false">${ICONS.speaker}Listen</button>` : ''; }
+function wireSay(root){
+  root.querySelectorAll('.say').forEach(b=> b.addEventListener('click', ()=>{
+    const el = document.getElementById(b.dataset.say); if (!el) return;
+    const playing = b.getAttribute('aria-pressed')==='true';
+    speechSynthesis.cancel(); document.querySelectorAll('.say').forEach(x=> x.setAttribute('aria-pressed','false'));
+    if (playing) return;
+    const c = el.cloneNode(true); c.querySelectorAll('.say,.coinset,svg,textarea').forEach(x=> x.remove());
+    const u = new SpeechSynthesisUtterance(c.innerText.replace(/\s+/g,' ').trim()); u.lang = 'en-CA'; u.rate = 0.92;
+    u.onend = u.onerror = ()=> b.setAttribute('aria-pressed','false');
+    b.setAttribute('aria-pressed','true'); speechSynthesis.speak(u);
+  }));
+}
+function stopSpeech(){ if (canSpeak) speechSynthesis.cancel(); }
+
+/* ---------- screens ---------- */
+function show(){
+  stopSpeech(); bar.hidden = true; document.body.style.paddingBottom = '';
+  $('#btnSave').hidden = !state; $('#btnRestart').hidden = !state;
+  $('#brandSub').textContent = 'Nova Scotia' + (state && state.name ? ' — ' + state.name : '');
+  if (!state) return renderStart();
+  if (state.stage==='budget') return renderYear();
+  if (state.stage==='results') return renderResults();
+  return renderEnd();
+}
+
+function renderStart(){
+  app.innerHTML = `<section class="start">
+    <h1>You are in charge of Nova Scotia’s money.</h1>
+    <p class="lede">For 3 years, you choose the taxes and where the money goes. Then you see what happens to hospitals, schools, roads and people.</p>
+    <div class="card"><div class="field"><label for="fName">Your name</label><input id="fName" maxlength="60" autocomplete="off" placeholder="First and last name"></div>
+      <div class="nav" style="justify-content:flex-start"><button class="btn primary big" type="button" id="btnStart">Start</button></div></div>
+    <div class="steps3"><div><b>1. Taxes</b>Taxes bring money in.</div><div><b>2. Spending</b>Money pays for services.</div><div><b>3. People</b>See who is happy and who is upset.</div></div>
+    <div class="card continue"><b>Played before?</b> Bring back your game from your Google Doc.
+      <div class="nav" style="justify-content:flex-start;margin-top:10px"><button class="btn" type="button" id="btnContinue" aria-expanded="false" aria-controls="contBox">Continue my game</button></div>
+      <div id="contBox" hidden><label for="contText" style="display:block;margin-top:10px">In your Google Doc press <b>Ctrl+A</b> and <b>Ctrl+C</b>. Click in this box and press <b>Ctrl+V</b>.</label>
+        <textarea id="contText" placeholder="Paste your save here"></textarea>
+        <div class="nav" style="justify-content:flex-start"><button class="btn primary" type="button" id="btnLoad">Load my game</button><span class="gatehint" id="contMsg" aria-live="polite"></span></div></div></div>
+  </section>`;
+  $('#btnStart').addEventListener('click', ()=>{ state = newState($('#fName').value.trim()); save(); show(); window.scrollTo(0,0); });
+  $('#fName').addEventListener('keydown', e=>{ if (e.key==='Enter') $('#btnStart').click(); });
+  $('#btnContinue').addEventListener('click', ()=>{ const b = $('#contBox'); b.hidden = !b.hidden; $('#btnContinue').setAttribute('aria-expanded', String(!b.hidden)); if (!b.hidden) $('#contText').focus(); });
+  $('#btnLoad').addEventListener('click', async ()=>{
+    try { state = await unpackState($('#contText').value); save(); show(); window.scrollTo(0,0); }
+    catch(e){ $('#contMsg').textContent = e.message==='nocode' ? 'No save code found. Copy everything in your doc and paste again.' : 'That save didn’t work. Copy everything in your doc again and paste it here.'; }
+  });
+}
+
+function svcText(s, before, after){
+  if (after===before) return `<b>${esc(s.fmt(before))}</b>`;
+  const better = s.betterDown ? after<before : after>before;
+  return `${esc(s.fmt(before))} <span class="to ${better?'better':'worse'}">→ ${s.id==='health'||s.id==='help' ? after.toLocaleString('en-CA') : after} next year</span>`;
+}
+function renderYear(){
+  const yi = state.year-1; const ev = EVENTS[yi]; const P = state.plan;
+  app.innerHTML = `<section class="card event" id="evCard"><span class="ic">${ICONS[ev.icon]}</span>
+      <div><div class="yr">Year ${state.year} of ${state.rounds} (${YEAR_NAMES[yi]})</div><h2>${ev.title}</h2><p>${ev.text}</p></div>${sayBtn('evCard')}</section>
+    <div class="grid3">
+      <section class="card col" id="colIn"><h2>Money in: taxes ${sayBtn('colIn')}</h2><p class="sub">Choose for each tax: lower, the same, or higher.</p>
+        ${TAXES.map(t=> `<div class="row"><div class="head"><span class="ic">${ICONS[t.icon]}</span><h3>${t.name}</h3><span class="amt num" id="amt-${t.id}"></span></div>
+          <p class="who">${t.who}</p>
+          <div class="seg" role="group" aria-label="${t.name}">${[-1,0,1].map(v=> `<button type="button" data-k="${t.id}" data-v="${v}" aria-pressed="${P[t.id]===v}">${CHOICE_TAX[v]}<small>${v===0?'no change':(v>0?'+1 coin':'−1 coin')}</small></button>`).join('')}</div></div>`).join('')}
+        ${FIXED_IN.map(f=> `<div class="fixed"><span><b>${f.name}</b>. ${f.note}</span><b class="num">${coins(f.v)}</b></div>`).join('')}
+      </section>
+      <section class="card col" id="colOut"><h2>Money out: services ${sayBtn('colOut')}</h2><p class="sub">Choose for each service: cut, the same, or more.</p>
+        ${SPEND.map(s=> `<div class="row"><div class="head"><span class="ic">${ICONS[s.icon]}</span><h3>${s.name}</h3><span class="amt num" id="amt-${s.id}"></span></div>
+          <p class="svc" id="svc-${s.id}"></p>
+          <div class="seg" role="group" aria-label="${s.name}">${[-1,0,1].map(v=> `<button type="button" data-k="${s.id}" data-v="${v}" aria-pressed="${P[s.id]===v}">${CHOICE_SPEND[v]}<small>${v===0?'no change':(v>0?'+1 coin':'−1 coin')}</small></button>`).join('')}</div></div>`).join('')}
+        <div class="fixed"><span><b>${FIXED_OUT.name}</b>. ${FIXED_OUT.note}</span><b class="num">${coins(FIXED_OUT.v)}</b></div>
+        <div class="fixed" id="extraRow" ${ev.outExtra?'':'hidden'}><span><b>Storm clean-up</b>. Only this year.</span><b class="num">${coins(ev.outExtra)}</b></div>
+      </section>
+      <div class="side">
+        <section class="card coins" id="coinCard"><h2>Coins ${sayBtn('coinCard')}</h2><div id="coinBody"></div><p class="coinnote">1 coin = $1 billion.</p></section>
+        <section class="card people" id="peopleCard"><h2>People ${sayBtn('peopleCard')}</h2><div id="peopleBody"></div></section>
+      </div>
+    </div>`;
+  app.querySelectorAll('.seg button').forEach(b=> b.addEventListener('click', ()=>{
+    state.plan[b.dataset.k] = +b.dataset.v; b.parentElement.querySelectorAll('button').forEach(x=> x.setAttribute('aria-pressed', String(x===b))); save(); updateYear();
+  }));
+  wireSay(app);
+  bar.hidden = false;
+  bar.innerHTML = `<span class="sum num" id="barSum" aria-live="polite"></span><button class="btn primary big" type="button" id="btnMake">Make my budget</button>`;
+  $('#btnMake').addEventListener('click', makeBudget);
+  updateYear();
+}
+function coinRow(label, n, cls, extra, extraCls){
+  return `<div class="coinrow"><div class="lab"><span>${label}</span><span class="num">${coins(n)}</span></div><div class="coinset" aria-hidden="true">${('<i class="'+cls+'"></i>').repeat(n)}${extra?('<i class="'+extraCls+'"></i>').repeat(extra):''}</div></div>`;
+}
+function updateYear(){
+  const yi = state.year-1; const R = compute(state.plan, yi, state.svc);
+  R.inRows.forEach(r=> $('#amt-'+r.id).textContent = coins(r.v));
+  R.outRows.forEach(r=> $('#amt-'+r.id).textContent = coins(r.v));
+  SPEND.forEach(s=> $('#svc-'+s.id).innerHTML = svcText(s, state.svc[s.id], R.svcAfter[s.id]));
+  const b = R.balance;
+  $('#coinBody').innerHTML = coinRow('Coming in', R.coinsIn, '', b<0 ? -b : 0, 'gap') + coinRow('Going out', R.coinsOut, 'out', b>0 ? b : 0, 'extra') +
+    `<div class="balance ${b<0?'short':b>0?'extra':'even'}">${b<0 ? `Short ${coins(-b)}. Nova Scotia must borrow, so the debt goes up.` : b>0 ? `${coins(b)} left over. Nova Scotia can pay back some debt.` : 'Even! Money in = money out.'}</div>`;
+  $('#peopleBody').innerHTML = GROUPS.map(g=>{ const m = R.moods[g.id]; return `<div class="person">${faceSvg(g, m.mood)}<div><b>${g.name}</b><span class="mood ${m.mood}">${MOOD_WORD[m.mood]}.</span> <span class="why">${esc(m.why.join(' '))}</span></div></div>`; }).join('');
+  $('#barSum').textContent = `In: ${R.coinsIn}   Out: ${R.coinsOut}   ${b<0 ? 'Borrow: ' + (-b) : b>0 ? 'Left over: ' + b : 'Even'}`;
+}
+function makeBudget(){
+  const yi = state.year-1; const R = compute(state.plan, yi, state.svc);
+  const h = {year:state.year, event:R.ev.title, plan:{...state.plan}, coinsIn:R.coinsIn, coinsOut:R.coinsOut, balance:R.balance, debtBefore:state.debt, debtAfter:state.debt - R.balance, svcBefore:{...state.svc}, svcAfter:R.svcAfter, moods:R.moods};
+  state.history.push(h); state.debt = h.debtAfter; state.svc = {...R.svcAfter}; state.stage = 'results'; save(); show(); window.scrollTo(0,0);
+}
+
+function questionHtml(q, n, label){
+  const a = state.answers[q.id];
+  return `<section class="card qcard" id="q-${q.id}"><div class="qnum">${label} ${sayBtn('q-'+q.id)}</div><h3>${esc(q.text)}</h3>
+    <div class="opts" role="group" aria-label="Answers">${q.opts.map((o,i)=> `<button type="button" data-q="${q.id}" data-i="${i}" ${a?'disabled':''} class="${a ? (i===q.correct?'right':(i===a.pick?'wrong':'')) : ''}">${esc(o)}</button>`).join('')}</div>
+    <div class="fb" ${a?'':'hidden'} aria-live="polite">${a ? fbHtml(q, a) : ''}</div></section>`;
+}
+function fbHtml(q, a){ return `<b>${a.pick===q.correct ? 'Yes, that’s right!' : 'Not quite. The answer is: ' + esc(q.opts[q.correct])}</b>${esc(q.explain)}`; }
+function wireQuestions(root, qs, onAll){
+  root.querySelectorAll('.opts button').forEach(b=> b.addEventListener('click', ()=>{
+    const q = qs.find(x=> x.id===b.dataset.q); if (state.answers[q.id]) return;
+    const a = {pick:+b.dataset.i, right: +b.dataset.i===q.correct}; state.answers[q.id] = a; save();
+    const card = $('#q-'+q.id); card.querySelectorAll('.opts button').forEach((x,i)=>{ x.disabled = true; if (i===q.correct) x.classList.add('right'); else if (i===a.pick) x.classList.add('wrong'); });
+    const fb = card.querySelector('.fb'); fb.hidden = false; fb.innerHTML = fbHtml(q, a);
+    if (onAll) onAll();
+  }));
+}
+
+function renderResults(){
+  const h = state.history[state.history.length-1]; const qs = yearQuestions(h); const last = state.year >= state.rounds;
+  const b = h.balance;
+  app.innerHTML = `<section class="res"><h1>Year ${h.year}: what happened</h1>
+    <div class="resgrid">
+      <section class="card" id="resMoney"><h2 style="font-size:24px">Money ${sayBtn('resMoney')}</h2>
+        ${coinRow('Came in', h.coinsIn, '', b<0?-b:0, 'gap')}${coinRow('Went out', h.coinsOut, 'out', b>0?b:0, 'extra')}
+        <div class="balance ${b<0?'short':b>0?'extra':'even'}">${b<0 ? `Nova Scotia borrowed ${coins(-b)}.` : b>0 ? `Nova Scotia had ${coins(b)} left over and paid back some debt.` : 'Money in and money out were the same.'} Debt: ${h.debtBefore} → ${h.debtAfter} coins.</div></section>
+      <section class="card" id="resSvc"><h2 style="font-size:24px">Services ${sayBtn('resSvc')}</h2>
+        ${SPEND.map(s=>{ const a = h.svcBefore[s.id], z = h.svcAfter[s.id]; const better = s.betterDown ? z<a : z>a; const f = (v)=> (s.id==='health'||s.id==='help') ? v.toLocaleString('en-CA') : v;
+          return `<div class="svcline"><span class="ic">${ICONS[s.icon]}</span><div><b>${s.short}</b>: ${f(a)} → ${f(z)} <span class="chg ${z===a?'':better?'better':'worse'}">${z===a?'(no change)':better?'(better)':'(worse)'}</span><br><span style="font-size:15px;color:var(--ink2)">You chose: ${CHOICE_SPEND[h.plan[s.id]]}</span></div></div>`; }).join('')}
+      </section>
+      <section class="card people" id="resPeople" style="grid-column:1/-1"><h2>People ${sayBtn('resPeople')}</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:0 16px">${GROUPS.map(g=>{ const m = h.moods[g.id]; return `<div class="person">${faceSvg(g, m.mood)}<div><b>${g.name}</b><span class="mood ${m.mood}">${MOOD_WORD[m.mood]}.</span> <span class="why">${esc(m.why.join(' '))}</span></div></div>`; }).join('')}</div></section>
+    </div>
+    <h2 style="margin-top:22px;font-size:26px">Quick check</h2>
+    ${qs.map((q,i)=> questionHtml(q, i, `Question ${i+1} of ${qs.length}`)).join('')}
+    <section class="card qcard write" id="wr"><label for="note">Finish the sentence <span class="optional">Optional</span></label>
+      <div class="starter">My budget helped ______ because ______.</div>
+      <textarea id="note" placeholder="My budget helped …">${esc(state.notes[h.year]||'')}</textarea></section>
+    <div class="nav"><span class="gatehint" id="gate"></span><button class="btn" type="button" id="btnSaveR">Save my work</button><button class="btn primary big" type="button" id="btnNext">${last ? 'See how I did' : 'On to year ' + (h.year+1)}</button></div>
+  </section>`;
+  const gate = ()=>{ const ok = qs.every(q=> state.answers[q.id]); $('#btnNext').disabled = !ok; $('#gate').textContent = ok ? '' : 'Answer both questions to go on.'; };
+  wireQuestions(app, qs, gate); wireSay(app); gate();
+  $('#note').addEventListener('input', e=>{ state.notes[h.year] = e.target.value; save(); });
+  $('#btnSaveR').addEventListener('click', openSave);
+  $('#btnNext').addEventListener('click', ()=>{ if (last){ state.stage = 'end'; } else { state.year += 1; state.plan = blankPlan(); state.stage = 'budget'; } save(); show(); window.scrollTo(0,0); });
+}
+
+function renderEnd(){
+  const H = state.history; const borrowed = H.reduce((a,h)=> a + h.balance, 0);
+  const allQs = H.flatMap(yearQuestions).concat(FINAL_QS); const answered = allQs.filter(q=> state.answers[q.id]);
+  const right = answered.filter(q=> state.answers[q.id].right).length;
+  const svc0 = startSvc(); const last = H[H.length-1];
+  app.innerHTML = `<section class="res"><h1>Three years done!</h1>
+    <div class="resgrid">
+      <section class="card" id="endSum"><h2 style="font-size:24px">Your 3 years ${sayBtn('endSum')}</h2>
+        <table class="endtable"><tr><th>Service</th><th>Start</th><th>End</th></tr>
+        ${SPEND.map(s=>{ const a = svc0[s.id], z = state.svc[s.id]; const better = s.betterDown ? z<a : z>a; const f = (v)=> (s.id==='health'||s.id==='help') ? v.toLocaleString('en-CA') : v; return `<tr><td>${s.short}</td><td class="num">${f(a)}</td><td class="num"><b>${f(z)}</b> <span class="chg" style="color:${z===a?'var(--ink2)':better?'var(--good)':'var(--bad)'};font-weight:700">${z===a?'same':better?'better':'worse'}</span></td></tr>`; }).join('')}
+        <tr><td>Debt (coins)</td><td class="num">${START_DEBT}</td><td class="num"><b>${state.debt}</b> <span style="font-weight:700;color:${state.debt>START_DEBT?'var(--bad)':state.debt<START_DEBT?'var(--good)':'var(--ink2)'}">${state.debt>START_DEBT?'went up':state.debt<START_DEBT?'went down':'same'}</span></td></tr></table>
+        <p style="margin:10px 0 0">${borrowed<0 ? `In 3 years Nova Scotia borrowed ${coins(-borrowed)}.` : borrowed>0 ? `In 3 years Nova Scotia paid back ${coins(borrowed)} of debt.` : 'In 3 years Nova Scotia did not borrow at all.'}</p></section>
+      <section class="card people" id="endPeople"><h2>People at the end ${sayBtn('endPeople')}</h2>${GROUPS.map(g=>{ const m = last.moods[g.id]; return `<div class="person">${faceSvg(g, m.mood)}<div><b>${g.name}</b><span class="mood ${m.mood}">${MOOD_WORD[m.mood]}.</span> <span class="why">${esc(m.why.join(' '))}</span></div></div>`; }).join('')}</section>
+    </div>
+    <h2 style="margin-top:22px;font-size:26px">Last questions</h2>
+    ${FINAL_QS.map((q,i)=> questionHtml(q, i, `Question ${i+1} of ${FINAL_QS.length}`)).join('')}
+    <section class="card qcard write"><label for="fnote">Finish the sentence <span class="optional">Optional</span></label>
+      <div class="starter">One thing I learned about taxes is ______.</div>
+      <textarea id="fnote" placeholder="One thing I learned about taxes is …">${esc(state.finalNote||'')}</textarea></section>
+    <section class="card qcard" id="handin"><h2 style="font-size:26px">Hand in your work</h2>
+      <p id="scoreLine" style="margin:6px 0 0"></p>
+      <ol class="handsteps"><li>Press <b>Copy my work</b>.</li><li>Open your Google Doc for this game. Press <b>Ctrl+A</b>, then <b>Ctrl+V</b>.</li><li>Turn it in.</li></ol>
+      <div class="nav" style="justify-content:flex-start"><button class="btn primary big" type="button" id="btnCopyWork">Copy my work</button><span class="copied" id="copiedWork" aria-live="polite"></span></div>
+      <label for="handinText" style="display:block;margin-top:12px;font-weight:700">What you are handing in</label>
+      <textarea class="handin-text" id="handinText" readonly></textarea></section>
+  </section>`;
+  const refresh = async ()=>{ const t = await saveText(); $('#handinText').value = t; const a2 = allQs.filter(q=> state.answers[q.id]); $('#scoreLine').innerHTML = `You got <b>${a2.filter(q=> state.answers[q.id].right).length} of ${allQs.length}</b> questions right on the first try.${a2.length<allQs.length ? ' Answer the last questions before you hand in.' : ''}`; return t; };
+  wireQuestions(app, FINAL_QS, refresh); wireSay(app); refresh();
+  $('#fnote').addEventListener('input', e=>{ state.finalNote = e.target.value; save(); });
+  $('#fnote').addEventListener('change', refresh);
+  $('#btnCopyWork').addEventListener('click', async ()=>{ const t = await refresh(); await copyText(t, $('#handinText'), $('#copiedWork')); if ($('#copiedWork').textContent==='Copied.') $('#copiedWork').textContent = 'Copied. Now paste it into your Google Doc.'; state.copiedAt = new Date().toISOString(); save(); });
+}
+
+/* ---------- hand-in text and save codes ---------- */
+function workText(){
+  const st = state; const L = [];
+  const allQs = st.history.flatMap(yearQuestions).concat(st.stage==='end' ? FINAL_QS : []);
+  const ans = allQs.filter(q=> st.answers[q.id]);
+  L.push('WHO PAYS, WHO DECIDES? NOVA SCOTIA (3-year version)');
+  L.push('Name: ' + (st.name || '(no name)'));
+  L.push('Copied: ' + new Date().toLocaleString('en-CA', {weekday:'short', month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}));
+  L.push('Years played: ' + st.history.length + ' of ' + st.rounds);
+  L.push('Questions right on the first try: ' + ans.filter(q=> st.answers[q.id].right).length + ' of ' + allQs.length + (ans.length < allQs.length ? ' (' + (allQs.length - ans.length) + ' not answered yet)' : ''));
+  L.push('1 coin = $1 billion');
+  const qLine = (q)=>{ const a = st.answers[q.id]; return '  Q: ' + q.text + '\n     Answer: ' + (a ? q.opts[a.pick] + (a.right ? ' (right)' : ' (not right; the answer is: ' + q.opts[q.correct] + ')') : '(not answered)'); };
+  st.history.forEach(h=>{
+    L.push(''); L.push('YEAR ' + h.year + ' (' + YEAR_NAMES[h.year-1] + '): ' + h.event);
+    L.push('  Taxes: ' + TAXES.map(t=> t.name + ' ' + CHOICE_TAX[h.plan[t.id]].toLowerCase()).join('; '));
+    L.push('  Spending: ' + SPEND.map(s=> s.name + ' ' + CHOICE_SPEND[h.plan[s.id]].toLowerCase()).join('; '));
+    L.push('  Money: ' + h.coinsIn + ' coins in, ' + h.coinsOut + ' coins out. ' + (h.balance<0 ? 'Borrowed ' + (-h.balance) + '.' : h.balance>0 ? (h.balance) + ' left over.' : 'Even.') + ' Debt ' + h.debtBefore + ' → ' + h.debtAfter + '.');
+    L.push('  Services: ' + SPEND.map(s=> s.short + ' ' + h.svcBefore[s.id].toLocaleString('en-CA') + ' → ' + h.svcAfter[s.id].toLocaleString('en-CA')).join('; '));
+    L.push('  People: ' + GROUPS.map(g=> g.name + ' ' + MOOD_WORD[h.moods[g.id].mood].toLowerCase()).join('; '));
+    yearQuestions(h).forEach(q=> L.push(qLine(q)));
+    L.push('  My sentence: ' + ((st.notes[h.year]||'').trim() || '(skipped)'));
+  });
+  if (st.stage==='end'){
+    L.push(''); L.push('END OF GAME');
+    L.push('  Debt: ' + START_DEBT + ' → ' + st.debt + ' coins');
+    FINAL_QS.forEach(q=> L.push(qLine(q)));
+    L.push('  One thing I learned about taxes: ' + ((st.finalNote||'').trim() || '(skipped)'));
+  }
+  return L.join('\n');
+}
+function toB64(bytes){ let s = ''; for (let i=0; i<bytes.length; i+=0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i+0x8000)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function fromB64(str){ let s = str.replace(/-/g,'+').replace(/_/g,'/'); while (s.length % 4) s += '='; const bin = atob(s); const out = new Uint8Array(bin.length); for (let i=0; i<bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
+async function packState(){
+  const json = JSON.stringify(state); let body, tag;
+  try { if (!window.CompressionStream) throw 0; const s = new Blob([json]).stream().pipeThrough(new CompressionStream('gzip')); body = toB64(new Uint8Array(await new Response(s).arrayBuffer())); tag = '1'; }
+  catch(e){ body = toB64(new TextEncoder().encode(json)); tag = '0'; }
+  return 'WPNS' + tag + '.' + body.replace(/(.{76})/g, '$1\n') + '.END';
+}
+async function unpackState(text){
+  const all = [...String(text).matchAll(/WPNS([01])\.([A-Za-z0-9_\-+\/=\s]+?)\.END/g)];
+  if (!all.length) throw new Error('nocode');
+  const m = all[all.length-1]; const bytes = fromB64(m[2].replace(/\s+/g,''));
+  const json = m[1]==='1' ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text() : new TextDecoder().decode(bytes);
+  const d = JSON.parse(json); if (!d || d.v!==1 || !Array.isArray(d.history) || !d.plan || !d.svc) throw new Error('bad');
+  return d;
+}
+async function saveText(){ return workText() + '\n\n----------------------------------------\nSAVE CODE. To keep playing on any computer: copy everything in this document, open the game, press "Continue my game" and paste.\n' + await packState(); }
+async function copyText(text, ta, note){
+  let ok = false; try { await navigator.clipboard.writeText(text); ok = true; } catch(e){}
+  if (!ok && ta){ ta.focus(); ta.select(); try { ok = document.execCommand('copy'); } catch(e){} }
+  if (note) note.textContent = ok ? 'Copied.' : 'Select the text in the box, then press Ctrl+C.';
+}
+const dlgSave = $('#dlgSave');
+async function openSave(){
+  if (!state) return;
+  $('#saveWhy').textContent = storageOK ? 'The game remembers your work on this computer only. If you use a different Chromebook next class, you need your save.' : 'This computer is not keeping your game. If you close it without saving, your work is gone.';
+  $('#copiedSave').textContent = ''; $('#saveText').value = 'Making your save…'; if (!dlgSave.open) dlgSave.showModal(); $('#saveText').value = await saveText();
+}
+$('#btnCopySave').addEventListener('click', async ()=>{ const t = await saveText(); $('#saveText').value = t; await copyText(t, $('#saveText'), $('#copiedSave')); if ($('#copiedSave').textContent==='Copied.') $('#copiedSave').textContent = 'Copied. Now paste it into your Google Doc.'; state.savedAt = new Date().toISOString(); save(); });
+dlgSave.querySelector('[data-close]').addEventListener('click', ()=> dlgSave.close());
+$('#btnSave').addEventListener('click', openSave);
+
+/* ---------- header buttons ---------- */
+$('#btnRestart').addEventListener('click', (e)=>{
+  const b = e.currentTarget;
+  if (b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.textContent = 'Click again to erase this game'; setTimeout(()=>{ b.dataset.armed = ''; b.textContent = 'Start over'; }, 5000); return; }
+  b.dataset.armed = ''; b.textContent = 'Start over'; clearSave(); state = null; show(); window.scrollTo(0,0);
+});
+$('#btnTeacher').addEventListener('click', ()=>{
+  $('#teacherBody').innerHTML = `<h2>For teachers</h2>
+  <p>A shorter version of <i>Who Pays, Who Decides?</i> built for students on an IPP. It keeps one idea in focus: taxes bring money in, spending pays for services, and every choice changes how people feel. About 20 to 30 minutes.</p>
+  <h3>What is simpler than the class game</h3><ul>
+  <li>One government (Province of Nova Scotia) and 3 years, with the same headline each year for everyone: more people moving here, a big storm, prices going up.</li>
+  <li>Two taxes (income tax and HST) and four services (hospitals, schools, roads, help with housing). Every choice is one big button: lower, same or higher; cut, same or more. No sliders, no dragging.</li>
+  <li>Money is counted in coins (1 coin = $1 billion). Nova Scotia starts with 17 coins coming in and 18 going out, like the real 2026-27 budget ($17.3B revenue, $18.9B spending), so students see a deficit right away.</li>
+  <li>One measure per service, four groups of people with faces that change as students press buttons, and a one-line reason for each face.</li>
+  <li>Every card has a Listen button that reads it aloud. Chromebook dictation (Search + D) works in the sentence boxes.</li></ul>
+  <h3>What it collects</h3><p>After each year, two tap questions built from the student's own choices (what a tax change does to money coming in; what a spending change does to a service, or why the province borrowed), with instant feedback, plus an optional sentence: "My budget helped ___ because ___." At the end, five tap questions (tax up means more money, who pays HST, borrowing and debt, which tax hits low incomes hardest, what hospital money does) and an optional "One thing I learned about taxes is ___."</p>
+  <p>The hand-in copy lists every choice, every result, each answer marked right or not right on the first try, and the sentences. Students paste it into their Google Doc, the same routine as the class game: Copy, Ctrl+A, Ctrl+V. The copy ends with a save code, so <b>Continue my game</b> brings the game back on any computer.</p>
+  <h3>Outcome link</h3><p>Financial Citizenship: investigate the purpose, value and types of taxation; evaluate how governments use funds from taxation to make decisions about services; compare the impact of economic decisions on different groups.</p>
+  <div class="foot"><button class="btn" type="button" data-close>Close</button></div>`;
+  $('#teacherBody [data-close]').addEventListener('click', ()=> $('#dlgTeacher').close());
+  $('#dlgTeacher').showModal();
+});
+if (!storageOK){ const s = document.createElement('div'); s.className = 'nostore'; s.setAttribute('role','status'); s.innerHTML = '<b>This computer is not saving your game.</b> Before you close it, press <b>Save my work</b> and paste it into your Google Doc.'; $('header.top').after(s); }
+
+/* ---------- boot ---------- */
+state = load(); show();
+
+</script>
+</body>
+</html>
